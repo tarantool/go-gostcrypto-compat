@@ -4,7 +4,7 @@ go 1.24
 
 require (
 	github.com/aead/cmac v0.0.0
-	github.com/tarantool/go-gostcrypto v0.1.0
+	github.com/tarantool/go-gostcrypto v0.2.0
 	go.stargrave.org/gogost/v7 v7.0.0
 )
 
