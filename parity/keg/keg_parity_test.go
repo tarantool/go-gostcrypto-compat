@@ -34,11 +34,9 @@ func oracleCurve(tb testing.TB) *gost.Curve {
 }
 
 // curve256OIDs is the closed set of mutually-supported 256-bit curve OIDs.
-// Both modules' registries cover all seven; they are the curves real GOST TLS
-// certificates use (CryptoPro A/B/C and TC26 256 A/B/C/D, RFC 9189 §A.1.3).
-// Note: TC26-256-B == CryptoPro-A, TC26-256-C == CryptoPro-B,
-//
-//	TC26-256-D == CryptoPro-C (distinct OIDs but same curve constants).
+// TC26-256-B/C/D share the parameters of CryptoPro-A/B/C, respectively.
+// XchA and XchB share the parameters of CryptoPro-A and CryptoPro-C,
+// respectively, but have distinct OIDs (RFC 4357 §11.4).
 var curve256OIDs = []struct {
 	name      string
 	cleanRoom string                // dotted-decimal for gost3410curves.CurveByOID.
@@ -51,6 +49,8 @@ var curve256OIDs = []struct {
 	{"TC26-256-B", "1.2.643.7.1.2.1.1.2", asn1.ObjectIdentifier{1, 2, 643, 7, 1, 2, 1, 1, 2}},
 	{"TC26-256-C", "1.2.643.7.1.2.1.1.3", asn1.ObjectIdentifier{1, 2, 643, 7, 1, 2, 1, 1, 3}},
 	{"TC26-256-D", "1.2.643.7.1.2.1.1.4", asn1.ObjectIdentifier{1, 2, 643, 7, 1, 2, 1, 1, 4}},
+	{"CryptoPro-XchA", "1.2.643.2.2.36.0", asn1.ObjectIdentifier{1, 2, 643, 2, 2, 36, 0}},
+	{"CryptoPro-XchB", "1.2.643.2.2.36.1", asn1.ObjectIdentifier{1, 2, 643, 2, 2, 36, 1}},
 }
 
 // TestKEG2012_256_DiffOracle pins the clean-room output to the in-repo
@@ -166,10 +166,8 @@ func TestKEG2012_256_DiffEphemeral(t *testing.T) {
 }
 
 // TestKEG2012_256_MultiCurve diffs the clean-room against the oracle across
-// all seven mutually-supported 256-bit OIDs: CryptoPro A/B/C (1.2.643.2.2.35.x)
-// and TC26 256 A/B/C/D (1.2.643.7.1.2.1.1.x). Each side resolves the curve
-// through its own registry to confirm byte-for-byte parity on every 256-bit
-// paramset, including the CryptoPro curves real production certificates use.
+// all mutually supported 256-bit OIDs. Each side resolves the curve through
+// its own registry.
 //
 // Findings: KEG-01.
 func TestKEG2012_256_MultiCurve(t *testing.T) {
@@ -343,7 +341,7 @@ func TestKEG2012_256_ErrorParity(t *testing.T) {
 // fuzzer-supplied 32-byte seeds it derives valid ephemeral key pairs via the
 // oracle's generator, then for a fuzzer-supplied UKM asserts that the
 // clean-room KEG equals the oracle KEG and that the result is pair-symmetric
-// (A→B == B→A). The curveIdx byte selects among the seven supported 256-bit
+// (A→B == B→A). The curveIdx byte selects among the supported 256-bit
 // OIDs so all paramsets are exercised.
 //
 // Seeds and UKM are normalized to 32 bytes. Invalid generator inputs are

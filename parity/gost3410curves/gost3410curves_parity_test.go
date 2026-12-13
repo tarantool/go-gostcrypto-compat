@@ -46,6 +46,10 @@ func mustGogostCurve(t *testing.T, oidStr string) *gogostcurve.Curve {
 		return gogostcurve.CurveIdGostR34102001CryptoProBParamSet()
 	case "1.2.643.2.2.35.3":
 		return gogostcurve.CurveIdGostR34102001CryptoProCParamSet()
+	case "1.2.643.2.2.36.0":
+		return gogostcurve.CurveIdGostR34102001CryptoProXchAParamSet()
+	case "1.2.643.2.2.36.1":
+		return gogostcurve.CurveIdGostR34102001CryptoProXchBParamSet()
 	case "1.2.643.7.1.2.1.1.1":
 		return gogostcurve.CurveIdtc26gost341012256paramSetA()
 	case "1.2.643.7.1.2.1.1.2":
@@ -77,7 +81,7 @@ func assertBigEq(t *testing.T, field string, a, b *big.Int) {
 }
 
 // TestCurveConstantsDifferential compares the clean-room curve constants
-// (P, A, B, Q, X, Y, Cofactor) against the gogost oracle for all 10 OIDs,
+// (P, A, B, Q, X, Y, Cofactor) against the gogost oracle for all supported OIDs,
 // and diffs IsOnCurve against gogost's Contains on both on-curve and off-curve
 // points (CRV-01).
 //

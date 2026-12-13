@@ -2,6 +2,7 @@ package gostcryptocompat //nolint:testpackage // white-box: checks the gogost cu
 
 import (
 	"bytes"
+	"errors"
 	"math/big"
 	"testing"
 
@@ -45,6 +46,8 @@ func TestCurveSignVerify_AllCurves(t *testing.T) {
 		{"GOST2012-512-TC26-A", gost3410.CurveIdtc26gost341012512paramSetA, 64},
 		{"GOST2012-512-TC26-B", gost3410.CurveIdtc26gost341012512paramSetB, 64},
 		{"GOST2012-512-TC26-C", gost3410.CurveIdtc26gost341012512paramSetC, 64},
+		{"GOST2001-CryptoPro-XchA", gost3410.CurveIdGostR34102001CryptoProXchAParamSet, 32},
+		{"GOST2001-CryptoPro-XchB", gost3410.CurveIdGostR34102001CryptoProXchBParamSet, 32},
 	}
 
 	for i, tc := range cases {
@@ -120,7 +123,9 @@ func TestCurveByOID_SupportedCurvesSanity(t *testing.T) {
 		{"TC26-256-D", []int{1, 2, 643, 7, 1, 2, 1, 1, 4}, gost3410.CurveIdtc26gost341012256paramSetD, 32},
 		{"TC26-512-A", []int{1, 2, 643, 7, 1, 2, 1, 2, 1}, gost3410.CurveIdtc26gost341012512paramSetA, 64},
 		{"TC26-512-B", []int{1, 2, 643, 7, 1, 2, 1, 2, 2}, gost3410.CurveIdtc26gost341012512paramSetB, 64},
-		{"TC26-512-C", []int{1, 2, 643, 7, 1, 2, 1, 2, 3}, gost3410.CurveIdtc26gost341012512paramSetC, 64},
+		{"TC26-512-C", []int{1, 2, 643, 7, 1, 2, 1, 2, 3}, gost3410.CurveIdtc26gost34102012512paramSetC, 64},
+		{"CryptoPro-XchA", []int{1, 2, 643, 2, 2, 36, 0}, gost3410.CurveIdGostR34102001CryptoProXchAParamSet, 32},
+		{"CryptoPro-XchB", []int{1, 2, 643, 2, 2, 36, 1}, gost3410.CurveIdGostR34102001CryptoProXchBParamSet, 32},
 	}
 
 	for _, tc := range cases {
@@ -138,8 +143,8 @@ func TestCurveByOID_SupportedCurvesSanity(t *testing.T) {
 					tc.oid, got.inner.Name, want.Name)
 			}
 
-			if got.inner.Name == "" {
-				t.Fatal("curve Name is empty")
+			if got.Name() != want.Name {
+				t.Fatalf("CurveByOID(%v) name = %q, want %q", tc.oid, got.Name(), want.Name)
 			}
 
 			if got.PointSize() != tc.pointSize {
@@ -187,8 +192,10 @@ func TestCurveByOID_SupportedCurvesSanity(t *testing.T) {
 	t.Run("UnknownOID", func(t *testing.T) {
 		t.Parallel()
 
-		if _, err := CurveByOID([]int{1, 2, 3, 4, 5}); err == nil {
-			t.Fatal("CurveByOID accepted unknown OID")
+		for _, oid := range [][]int{{1, 2, 3, 4, 5}, {1, 2, 643, 2, 2, 35, 4}, {1, 2, 643, 2, 2, 36, 2}} {
+			if _, err := CurveByOID(oid); !errors.Is(err, errUnsupportedCurveOID) {
+				t.Fatalf("CurveByOID(%v) error = %v, want errUnsupportedCurveOID", oid, err)
+			}
 		}
 	})
 }
