@@ -22,6 +22,8 @@ var allOIDs = []struct {
 	{"1.2.643.7.1.2.1.2.1", "tc26-512-A", 64},
 	{"1.2.643.7.1.2.1.2.2", "tc26-512-B", 64},
 	{"1.2.643.7.1.2.1.2.3", "tc26-512-C", 64},
+	{"1.2.643.2.2.36.0", "CryptoPro-XchA", 32},
+	{"1.2.643.2.2.36.1", "CryptoPro-XchB", 32},
 }
 
 func mustCurve(t *testing.T, oid string) *Curve {

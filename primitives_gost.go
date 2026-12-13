@@ -81,9 +81,8 @@ var SboxCryptoProA = &Sbox{inner: &gost28147.SboxIdGost2814789CryptoProAParamSet
 var SboxTC26Z = &Sbox{inner: &gost28147.SboxIdtc26gost28147paramZ}
 
 // CurveByOID returns the gogost GOST R 34.10 curve for a well-known curve
-// parameter OID. Covers the curves Tarantool-EE is observed to issue in
-// test fixtures and production: the CryptoPro-A/B/C 256-bit curves and the
-// tc26 2012 256-bit and 512-bit parameter sets.
+// parameter OID. It supports CryptoPro-A/B/C, CryptoPro-XchA/B and the
+// TC26 2012 256-bit and 512-bit parameter sets.
 func CurveByOID(oid asn1.ObjectIdentifier) (*Curve, error) {
 	switch {
 	case oid.Equal(asn1.ObjectIdentifier{1, 2, 643, 2, 2, 35, 1}):
@@ -92,6 +91,10 @@ func CurveByOID(oid asn1.ObjectIdentifier) (*Curve, error) {
 		return &Curve{inner: gost3410.CurveIdGostR34102001CryptoProBParamSet()}, nil
 	case oid.Equal(asn1.ObjectIdentifier{1, 2, 643, 2, 2, 35, 3}):
 		return &Curve{inner: gost3410.CurveIdGostR34102001CryptoProCParamSet()}, nil
+	case oid.Equal(asn1.ObjectIdentifier{1, 2, 643, 2, 2, 36, 0}):
+		return &Curve{inner: gost3410.CurveIdGostR34102001CryptoProXchAParamSet()}, nil
+	case oid.Equal(asn1.ObjectIdentifier{1, 2, 643, 2, 2, 36, 1}):
+		return &Curve{inner: gost3410.CurveIdGostR34102001CryptoProXchBParamSet()}, nil
 	case oid.Equal(asn1.ObjectIdentifier{1, 2, 643, 7, 1, 2, 1, 1, 1}):
 		return &Curve{inner: gost3410.CurveIdtc26gost341012256paramSetA()}, nil
 	case oid.Equal(asn1.ObjectIdentifier{1, 2, 643, 7, 1, 2, 1, 1, 2}):
